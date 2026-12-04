@@ -54,12 +54,19 @@ podman run --rm --pids-limit=0 --volume "${repo}:/work" --workdir /work/samples 
 生成した `samples/hello` を、実際の CentOS 6 コンテナで実行します。ネットワーク接続時に `centos:6` を取得しておけば、以降はオフラインでも実行できます。
 
 ```powershell
+$repo = (Get-Location).Path
 podman pull --platform linux/amd64 docker.io/library/centos:6
 podman run --rm --pids-limit=0 --pull=never --network=none --volume "${repo}:/work:ro" `
-  centos:6 sh -c 'cat /etc/redhat-release; ldd --version | head -n 1; /work/samples/hello'
+  centos:6 cat /etc/redhat-release
+podman run --rm --pids-limit=0 --pull=never --network=none --volume "${repo}:/work:ro" `
+  centos:6 ldd --version
+podman run --rm --pids-limit=0 --pull=never --network=none --volume "${repo}:/work:ro" `
+  centos:6 /work/samples/hello
+$LASTEXITCODE
 ```
 
-`/etc/redhat-release` が CentOS 6 で、`hello` が正常終了すれば確認できています。
+`/etc/redhat-release` が CentOS 6、`ldd` のバージョンが 2.12 で、`hello from centos6 cross toolchain` と表示され、終了コードが `0` であれば確認できています。
+PowerShell から `sh -c` に複数のコマンドを渡すと、引数の引用符の扱いによって意図どおりに実行されない場合があるため、個別に実行します。
 Podman machine のカーネルが新しくても、glibc 2.12 向けにビルドしたバイナリは動作します。
 
 ### Windows でオフラインビルド
