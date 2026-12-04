@@ -67,8 +67,8 @@ objdump -T ./app | grep -oE 'GLIBC(XX)?_[0-9.]+' | sort -uV   # GLIBC_2.12 以�
 ## 注意点
 
 - glibc 2.12 は非常に古く、新しい GCC/binutils との組み合わせにはパッチや調整が必要な場合があります。
-  `crosstool-ng.config` のバージョンは crosstool-NG 1.26.0 で選べる範囲に合わせた初期値で、未検証です。
-  選択肢が無い場合は `ct-ng menuconfig` → `ct-ng savedefconfig` で調整してください。
+  設定は glibc 2.12.1 をサポートする crosstool-NG 1.25.0 の CentOS 6 サンプルに基づいています。
+  1.26.0 では glibc 2.12.1 が削除されているため、そのままでは使用できません。
 - C++ は CentOS 6.5 の libstdc++ に無い `GLIBCXX_*` を要求しないよう、`-static-libstdc++` を使うか ABI 互換構成にします。
 - CentOS 6.5 の RPM をホストに展開しないでください。
 

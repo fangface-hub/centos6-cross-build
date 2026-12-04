@@ -1,9 +1,8 @@
 # syntax=docker/dockerfile:1
 FROM rockylinux:8
 
-ARG CROSSTOOL_NG_VERSION=1.26.0
-ARG TOOLCHAIN_PREFIX=/opt/x86_64-centos6-linux-gnu
-ENV TOOLCHAIN_PREFIX=${TOOLCHAIN_PREFIX}
+ARG CROSSTOOL_NG_VERSION=1.25.0
+ENV TOOLCHAIN_PREFIX=/opt/x86_64-centos6-linux-gnu
 ENV PATH=${TOOLCHAIN_PREFIX}/bin:${PATH}
 
 RUN set -eux; \
@@ -36,6 +35,16 @@ RUN set -eux; \
     cd /build/ct-ng-work; \
     cp /build/crosstool-ng.config defconfig; \
     DEFCONFIG=defconfig ct-ng defconfig; \
+    test "$(ct-ng show-tuple)" = x86_64-centos6-linux-gnu; \
+    for setting in \
+      'CT_KERNEL_LINUX=y' \
+      'CT_LINUX_V_2_6_32=y' \
+      'CT_BINUTILS_V_2_26=y' \
+      'CT_GLIBC_V_2_12_1=y' \
+      'CT_GCC_V_4_9=y' \
+      'CT_CC_LANG_CXX=y'; do \
+        grep -Fx "$setting" .config; \
+    done; \
     ct-ng build; \
     cd /; \
     rm -rf /build/crosstool-ng-* /build/ct-ng-work /root/src
