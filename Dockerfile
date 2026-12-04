@@ -45,11 +45,21 @@ RUN set -eux; \
       'CT_BINUTILS_V_2_26=y' \
       'CT_LIBC_GLIBC=y' \
       'CT_GLIBC_V_2_12_1=y' \
+      'CT_ZLIB_VERSION="1.2.12"' \
       'CT_GCC_V_4_9=y' \
       'CT_CC_LANG_CXX=y'; do \
         grep -Fx "$setting" .config; \
     done; \
-    ct-ng build; \
+    mkdir -p /root/src; \
+    curl -fL --retry 3 -o /root/src/zlib-1.2.12.tar.gz \
+      https://www.zlib.net/fossils/zlib-1.2.12.tar.gz; \
+    echo 'cc2366fa45d5dfee1f983c8c51515e0cff959b61471e2e8d24350dea22d3f6fcc50723615a911b046ffc95f51ba337d39ae402131a55e6d1541d3b095d6c0a14  /root/src/zlib-1.2.12.tar.gz' \
+      | sha512sum -c -; \
+    if ct-ng build; then :; else \
+      status=$?; \
+      if [ -f build.log ]; then tail -n 100 build.log; fi; \
+      exit "$status"; \
+    fi; \
     cd /; \
     rm -rf /build/crosstool-ng-* /build/ct-ng-work /root/src
 
