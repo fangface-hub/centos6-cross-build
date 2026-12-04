@@ -49,6 +49,28 @@ podman run --rm --pids-limit=0 --volume "${repo}:/work" --workdir /work/samples 
 
 サンプルの生成物はホストの `samples/` に保存されます。この方法では `out/toolchain/` へのコピーは行いません。
 
+### ビルド済みイメージを使う
+
+ビルド済みのツールチェーンイメージを GitHub Container Registry に公開しています（linux/amd64）。自分でビルドせずにそのまま使えます。
+
+```powershell
+podman pull --platform linux/amd64 ghcr.io/fangface-hub/centos6-cross-toolchain:latest
+$repo = (Get-Location).Path
+podman run --rm --pids-limit=0 --volume "${repo}:/work" --workdir /work/samples `
+  ghcr.io/fangface-hub/centos6-cross-toolchain:latest make TOOLCHAIN=/opt/x86_64-centos6-linux-gnu check
+```
+
+Docker の場合は `podman` を `docker` に読み替えます（`--pids-limit=0` は不要）。
+
+ネットワークに接続できない環境へは、接続できる環境でイメージを保存して持ち込みます。
+
+```powershell
+podman save --output centos6-cross-toolchain.tar ghcr.io/fangface-hub/centos6-cross-toolchain:latest
+podman load --input centos6-cross-toolchain.tar
+```
+
+読み込み後はネットワークなし（`--network=none`、`--pull=never`）で利用できます。コンテナエンジン（Podman または Docker）は必要です。
+
 ### CentOS 6 コンテナで実行確認
 
 生成した `samples/hello` を、実際の CentOS 6 コンテナで実行します。ネットワーク接続時に `centos:6` を取得しておけば、以降はオフラインでも実行できます。
