@@ -49,6 +49,19 @@ podman run --rm --pids-limit=0 --volume "${repo}:/work" --workdir /work/samples 
 
 サンプルの生成物はホストの `samples/` に保存されます。この方法では `out/toolchain/` へのコピーは行いません。
 
+### CentOS 6 コンテナで実行確認
+
+生成した `samples/hello` を、実際の CentOS 6 コンテナで実行します。ネットワーク接続時に `centos:6` を取得しておけば、以降はオフラインでも実行できます。
+
+```powershell
+podman pull --platform linux/amd64 docker.io/library/centos:6
+podman run --rm --pids-limit=0 --pull=never --network=none --volume "${repo}:/work:ro" `
+  centos:6 sh -c 'cat /etc/redhat-release; ldd --version | head -n 1; /work/samples/hello'
+```
+
+`/etc/redhat-release` が CentOS 6 で、`hello` が正常終了すれば確認できています。
+Podman machine のカーネルが新しくても、glibc 2.12 向けにビルドしたバイナリは動作します。
+
 ### Windows でオフラインビルド
 
 ネットワーク接続時に Podman machine を起動し、PowerShell でリポジトリのルートから実行します。
