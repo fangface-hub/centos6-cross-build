@@ -72,6 +72,8 @@ objdump -T ./app | grep -oE 'GLIBC(XX)?_[0-9.]+' | sort -uV   # GLIBC_2.12 以�
 - glibc 2.12 は非常に古く、新しい GCC/binutils との組み合わせにはパッチや調整が必要な場合があります。
   設定は glibc 2.12.1 をサポートする crosstool-NG 1.25.0 の CentOS 6 サンプルに基づいています。
   1.26.0 では glibc 2.12.1 が削除されているため、そのままでは使用できません。
+- zlib 1.2.12 は公式の旧版アーカイブから取得し、SHA-512 を検証します。
+  crosstool-NG のビルド失敗時は詳細ログの末尾を表示します。
 - C++ は CentOS 6.5 の libstdc++ に無い `GLIBCXX_*` を要求しないよう、`-static-libstdc++` を使うか ABI 互換構成にします。
 - CentOS 6.5 の RPM をホストに展開しないでください。
 
