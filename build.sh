@@ -8,7 +8,11 @@ IMAGE=centos6-cross-toolchain:local
 PREFIX=/opt/x86_64-centos6-linux-gnu
 
 mkdir -p out
-"$ENGINE" build --tag "$IMAGE" --file Dockerfile .
+build_options=(--force-rm)
+if [[ "$(basename "$ENGINE")" == podman ]]; then
+  build_options+=(--layers=false)
+fi
+"$ENGINE" build "${build_options[@]}" --tag "$IMAGE" --file Dockerfile .
 
 rm -rf out/toolchain
 "$ENGINE" run --rm --volume "$PWD/out":/out:Z "$IMAGE" \
