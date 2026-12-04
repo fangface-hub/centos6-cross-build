@@ -22,12 +22,15 @@ make -C samples check      # クロスコンパイルと確認
 
 ツールチェーンは `out/toolchain/`、sysroot は `out/toolchain/x86_64-centos6-linux-gnu/sysroot` に置かれます。
 
+Podman では中間イメージをキャッシュせず、失敗時もビルド用の中間コンテナを削除します。
+ベースイメージ `rockylinux:8` や、以前のビルドで作成済みのイメージは削除しません。
+
 ### Windows + Podman Desktop
 
 Podman Desktop で Podman machine を起動し、PowerShell でリポジトリのルートからイメージをビルドします。
 
 ```powershell
-podman build --tag centos6-cross-toolchain:local --file Dockerfile .
+podman build --layers=false --force-rm --tag centos6-cross-toolchain:local --file Dockerfile .
 ```
 
 コンパイラは Linux 用のため、Windows 上で直接実行せず、コンテナ内で使用します。サンプルのビルドと確認は次のように実行できます。
