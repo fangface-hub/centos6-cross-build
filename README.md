@@ -41,9 +41,11 @@ podman build --layers=false --force-rm --tag centos6-cross-toolchain:local --fil
 
 ```powershell
 $repo = (Get-Location).Path
-podman run --rm --volume "${repo}:/work" --workdir /work/samples `
+podman run --rm --pids-limit=0 --volume "${repo}:/work" --workdir /work/samples `
   centos6-cross-toolchain:local make TOOLCHAIN=/opt/x86_64-centos6-linux-gnu check
 ```
+
+`controller 'pids' is not available` で失敗する場合は、Podman machine の cgroup に pids コントローラがないため、上記のように `--pids-limit=0` を付けます。
 
 サンプルの生成物はホストの `samples/` に保存されます。この方法では `out/toolchain/` へのコピーは行いません。
 
