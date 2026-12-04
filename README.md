@@ -22,6 +22,24 @@ make -C samples check      # クロスコンパイルと確認
 
 ツールチェーンは `out/toolchain/`、sysroot は `out/toolchain/x86_64-centos6-linux-gnu/sysroot` に置かれます。
 
+### Windows + Podman Desktop
+
+Podman Desktop で Podman machine を起動し、PowerShell でリポジトリのルートからイメージをビルドします。
+
+```powershell
+podman build --tag centos6-cross-toolchain:local --file Dockerfile .
+```
+
+コンパイラは Linux 用のため、Windows 上で直接実行せず、コンテナ内で使用します。サンプルのビルドと確認は次のように実行できます。
+
+```powershell
+$repo = (Get-Location).Path
+podman run --rm --volume "${repo}:/work" --workdir /work/samples `
+  centos6-cross-toolchain:local make TOOLCHAIN=/opt/x86_64-centos6-linux-gnu check
+```
+
+サンプルの生成物はホストの `samples/` に保存されます。この方法では `out/toolchain/` へのコピーは行いません。
+
 ## 自分のアプリで使う
 
 `samples/Makefile` を参考に以下を指定します。
