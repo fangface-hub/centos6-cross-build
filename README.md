@@ -1,13 +1,17 @@
 # centos6-cross-build
 Rocky Linux 8 上で、CentOS 6.5 (glibc 2.12) 向け x86_64 クロスコンパイラを crosstool-NG でビルドする Dockerfile 一式。
-ビルドはすべてコンテナ内で完結し、ホストには `out/` のみ書き出します（rootless Podman 推奨、`sudo`/`--privileged` 不要）。Coverity はライセンスが必要なため含みません。
+ビルドはすべてコンテナ内で完結します（rootless Podman 推奨、`sudo`/`--privileged` 不要）。Coverity はライセンスが必要なため含みません。
 
 ## 構成
 
 ```text
 ├── Dockerfile            # Rocky 8 + crosstool-NG でツールチェーンをビルド
+├── Dockerfile.offline    # 準備済み資材からネットワークなしでビルド
 ├── crosstool-ng.config   # ct-ng defconfig 形式の設定
 ├── build.sh              # イメージビルド + out/toolchain へ取り出し
+├── prepare-offline.ps1   # Windows + Podman のオンライン資材準備
+├── prepare-offline.sh    # 資材準備コンテナで実行するスクリプト
+├── offline-assets/       # ダウンロード済み資材（生成時）
 ├── samples/              # 動作確認用 C++ サンプルと Makefile
 ├── rpms/                 # CentOS 6.5 の RPM（任意）
 └── out/                  # 生成物（ホスト側）
@@ -37,11 +41,45 @@ podman build --layers=false --force-rm --tag centos6-cross-toolchain:local --fil
 
 ```powershell
 $repo = (Get-Location).Path
-podman run --rm --volume "${repo}:/work" --workdir /work/samples `
+podman run --rm --pids-limit=0 --volume "${repo}:/work" --workdir /work/samples `
   centos6-cross-toolchain:local make TOOLCHAIN=/opt/x86_64-centos6-linux-gnu check
 ```
 
+`controller 'pids' is not available` で失敗する場合は、Podman machine の cgroup に pids コントローラがないため、上記のように `--pids-limit=0` を付けます。
+
 サンプルの生成物はホストの `samples/` に保存されます。この方法では `out/toolchain/` へのコピーは行いません。
+
+### CentOS 6 コンテナで実行確認
+
+生成した `samples/hello` を、実際の CentOS 6 コンテナで実行します。ネットワーク接続時に `centos:6` を取得しておけば、以降はオフラインでも実行できます。
+
+```powershell
+podman pull --platform linux/amd64 docker.io/library/centos:6
+podman run --rm --pids-limit=0 --pull=never --network=none --volume "${repo}:/work:ro" `
+  centos:6 sh -c 'cat /etc/redhat-release; ldd --version | head -n 1; /work/samples/hello'
+```
+
+`/etc/redhat-release` が CentOS 6 で、`hello` が正常終了すれば確認できています。
+Podman machine のカーネルが新しくても、glibc 2.12 向けにビルドしたバイナリは動作します。
+
+### Windows でオフラインビルド
+
+ネットワーク接続時に Podman machine を起動し、PowerShell でリポジトリのルートから実行します。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\prepare-offline.ps1
+```
+
+Rocky Linux 8 のベースイメージ、ビルドに必要なパッケージ、crosstool-NG と設定に対応するソースを取得し、`offline-assets/rootfs.tar` にまとめます。準備にはインターネット接続と十分な空き容量が必要です。一時コンテナは削除され、ベースイメージは保持されます。ビルド用の Linux 環境は `amd64` です。
+
+準備完了後、ネットワークを切断して以下を実行します。
+
+```powershell
+podman build --pull=never --network=none --layers=false --force-rm `
+  --tag centos6-cross-toolchain:local --file Dockerfile.offline .
+```
+
+オフラインビルドは追加ダウンロードを禁止します。設定を変更した場合は、再度オンラインで資材を準備してください。成功後の使用方法は上記の Windows + Podman Desktop と同じです。`offline-assets/` は Git 管理対象外で、不要になったら削除できます。
 
 ## 自分のアプリで使う
 
