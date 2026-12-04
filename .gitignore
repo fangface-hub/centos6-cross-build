@@ -3,3 +3,4 @@ out/*
 rpms/*
 !rpms/.gitkeep
 samples/hello
+offline-assets/
