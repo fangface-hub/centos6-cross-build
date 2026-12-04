@@ -37,9 +37,13 @@ RUN set -eux; \
     DEFCONFIG=defconfig ct-ng defconfig; \
     test "$(ct-ng show-tuple)" = x86_64-centos6-linux-gnu; \
     for setting in \
+      'CT_EXPERIMENTAL=y' \
+      'CT_ALLOW_BUILD_AS_ROOT=y' \
+      'CT_ALLOW_BUILD_AS_ROOT_SURE=y' \
       'CT_KERNEL_LINUX=y' \
       'CT_LINUX_V_2_6_32=y' \
       'CT_BINUTILS_V_2_26=y' \
+      'CT_LIBC_GLIBC=y' \
       'CT_GLIBC_V_2_12_1=y' \
       'CT_GCC_V_4_9=y' \
       'CT_CC_LANG_CXX=y'; do \
