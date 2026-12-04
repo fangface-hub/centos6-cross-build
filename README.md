@@ -1,5 +1,4 @@
 # centos6-cross-build
-
 Rocky Linux 8 上で、CentOS 6.5 (glibc 2.12) 向け x86_64 クロスコンパイラを crosstool-NG でビルドする Dockerfile 一式。
 ビルドはすべてコンテナ内で完結し、ホストには `out/` のみ書き出します（rootless Podman 推奨、`sudo`/`--privileged` 不要）。Coverity はライセンスが必要なため含みません。
 
