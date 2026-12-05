@@ -149,3 +149,15 @@ objdump -T ./app | grep -oE 'GLIBC(XX)?_[0-9.]+' | sort -uV   # GLIBC_2.12 以�
 - crosstool-NG: https://crosstool-ng.github.io/docs/configuration/
 - GCC `--sysroot`: https://gcc.gnu.org/onlinedocs/gcc/Directory-Options.html
 - podman-build: https://docs.podman.io/en/latest/markdown/podman-build.1.html
+
+## VS Code Dev Container
+
+VS Code で開き「Reopen in Container」（Dev Containers 拡張）を実行すると、`Dockerfile` からツールチェーン入りコンテナが生成されます（初回はビルドに時間がかかります）。リポジトリは `/work` にマウントされ、`make -C samples check` を実行できます。
+
+### オフラインの Dev Container
+
+1. オンライン環境で `./prepare-offline.ps1`（または既存手順）と `./prepare-vscode-server.sh` を実行し、`offline-assets/` を準備する。
+2. オフライン環境でツールチェーンイメージを作成する: `podman build --layers=false -t centos6-cross-toolchain:local -f Dockerfile.offline .`
+3. 環境変数 `VSCODE_COMMIT`（クライアント VS Code のコミットID。`code --version` の2行目）を設定して VS Code を起動し、`.devcontainer/offline/devcontainer.json` のコンテナで開く（「Reopen in Container」で構成を選択）。
+
+VS Code Server のコミットIDは、クライアントの VS Code と一致している必要があります。拡張機能の `.vsix` が不要な場合も `offline-assets/vsix/` ディレクトリは必要です。
